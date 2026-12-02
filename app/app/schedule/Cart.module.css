@@ -1,0 +1,72 @@
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.note {
+    margin: 0;
+    opacity: 0.75;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.button,
+.secondary {
+    padding: 0.55rem 1.25rem;
+    border: 2px solid var(--action, #2563eb);
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button {
+    background: var(--action, #2563eb);
+    color: #ffffff;
+}
+
+.secondary {
+    background: transparent;
+    color: var(--action, #2563eb);
+}
+
+.button:disabled,
+.secondary:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.result {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    background: rgba(21, 128, 61, 0.12);
+    border: 1px solid rgba(21, 128, 61, 0.4);
+}
+
+.result[data-failed="true"] {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: rgba(220, 38, 38, 0.4);
+}
+
+.emptyCart {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px dashed var(--border, rgba(128, 128, 128, 0.5));
+    border-radius: var(--radius, 1rem);
+}
+
+.emptyCart p {
+    margin: 0;
+}

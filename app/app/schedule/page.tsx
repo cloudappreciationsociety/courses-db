@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { requireStudentId } from "@/lib/dal";
 import * as queries from "@/lib/queries";
@@ -7,6 +6,7 @@ import SessionTabs from "./SessionTabs";
 import styles from "./page.module.css";
 import TakenCourseCard from "./TakenCourseCard";
 import EnrollingCourseCard from "./EnrollingCourseCard";
+import Cart from "./Cart";
 
 type SearchParams = { session?: string };
 
@@ -39,10 +39,11 @@ async function SessionSchedule({
 
     return (
         <>
-            {courses.length > 0 && (
+            {/* Past sessions: grades, compact cards. */}
+            {!isEnrolling && courses.length > 0 && (
                 <section className={styles.block}>
                     <header className={styles.blockHeader}>
-                        <h2 className={styles.blockTitle}>{isEnrolling ? "My courses" : "Courses"}</h2>
+                        <h2 className={styles.blockTitle}>Courses</h2>
                         <span className={styles.summary}>
                             {courses.length} {courses.length === 1 ? "course" : "courses"} · {totalCredits(courses)} credits
                         </span>
@@ -55,28 +56,30 @@ async function SessionSchedule({
                 </section>
             )}
 
+            {/* Newest session: the cart, then what the student is already enrolled in or waitlisted for. */}
             {isEnrolling && (
-                <section className={styles.block}>
-                    <header className={styles.blockHeader}>
-                        <h2 className={styles.blockTitle}>Shopping cart</h2>
-                    </header>
+                <>
+                    <section className={styles.block}>
+                        <header className={styles.blockHeader}>
+                            <h2 className={styles.blockTitle}>Shopping cart</h2>
+                        </header>
+                        <Cart cartCourses={cartCourses} />
+                    </section>
 
-                    {cartCourses.length === 0 ? (
-                        <div className={styles.emptyCart}>
-                            <p>Your cart is empty.</p>
-                            <Link href="/courses" className={styles.button}>
-                                Browse courses
-                            </Link>
-                        </div>
-                    ) : (
-                        <>
-                            <p className={styles.note}>These sections are in your cart but you have not enrolled in them yet.</p>
-                            {cartCourses.map((c) => (
+                    {courses.length > 0 && (
+                        <section className={styles.block}>
+                            <header className={styles.blockHeader}>
+                                <h2 className={styles.blockTitle}>Enrolled courses</h2>
+                                <span className={styles.summary}>
+                                    {courses.length} {courses.length === 1 ? "course" : "courses"} · {totalCredits(courses)} credits
+                                </span>
+                            </header>
+                            {courses.map((c) => (
                                 <EnrollingCourseCard key={c.courseId} course={c} />
                             ))}
-                        </>
+                        </section>
                     )}
-                </section>
+                </>
             )}
         </>
     );

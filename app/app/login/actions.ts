@@ -12,7 +12,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     const netId = String(formData.get("netId") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
 
-    const user = await queries.userFromNetId(netId);
+    const [user] = await queries.userFromNetId(netId);
 
     if (!user) {
         return { error: "Invalid Net ID." };
@@ -23,7 +23,6 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     if (!isPasswordOk) {
         return { error: "Invalid password." };
     }
-
 
     await createSession({
         role: user.role as UserRole,

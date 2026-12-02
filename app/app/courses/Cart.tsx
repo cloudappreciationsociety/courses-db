@@ -3,15 +3,12 @@ import { fmt, cmp } from "@/utils";
 import { clearCart, removeFromCart } from "./actions";
 import styles from "./Cart.module.css";
 import type { CourseWithSections } from "@/lib/queries";
+import { CourseTitle } from "@/components/shared/CourseCard";
 
 function CartRow({ course: c }: { course: CourseWithSections }) {
     return (
         <li key={c.courseId} className={styles.course}>
-            <p className={styles.courseTitle}>
-                <span className={styles.courseCode}>{c.courseId}</span>
-                {c.title}
-            </p>
-            <p className={styles.courseMeta}>{c.credits} credits</p>
+            <CourseTitle course={c} />
 
             <ul className={styles.sections}>
                 {c.sections

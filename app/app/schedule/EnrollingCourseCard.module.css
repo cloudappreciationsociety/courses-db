@@ -93,3 +93,66 @@
     color: #6b7280;
     text-decoration: line-through;
 }
+
+/* ---------- Enrollment status icon + hover message ---------- */
+
+.statusIcon {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    cursor: help;
+    border-radius: 50%;
+}
+
+.statusIcon:focus-visible {
+    outline: 2px solid var(--action, #2563eb);
+    outline-offset: 2px;
+}
+
+.statusIcon[data-kind="enrolled"] {
+    color: #15803d;
+}
+
+.statusIcon[data-kind="waitlisted"] {
+    color: #d97706;
+}
+
+.statusIcon[data-kind="pending"] {
+    color: #2563eb;
+}
+
+.statusIcon[data-kind="blocked"] {
+    color: #dc2626;
+}
+
+.statusIcon[data-kind="unchecked"] {
+    color: #6b7280;
+}
+
+.tooltip {
+    position: absolute;
+    left: 125%;
+    z-index: 10;
+
+    display: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: max-content;
+    max-width: 22rem;
+    padding: 0.6rem 0.75rem;
+
+    border-radius: 0.5rem;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.statusIcon:hover .tooltip,
+.statusIcon:focus .tooltip {
+    display: flex;
+}

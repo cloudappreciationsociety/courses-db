@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { or, and, eq, inArray, asc, desc, ilike, ne } from 'drizzle-orm';
-import { appUser, session, course, subject, inCart, section, takes } from "@/db/schema";
+import { appUser, session, course, subject, inCart, section, takes, prerequisite } from "@/db/schema";
 import { cache } from 'react';
 
 async function userFromNetId(netId: string) {
@@ -149,6 +149,12 @@ async function coursesTakenAtSession(universityId: string, sessionId: string) {
 export type EnrolledCourseWithSections = Awaited<ReturnType<typeof coursesTakenAtSession>>[number];
 export type EnrolledSectionWithDetails = EnrolledCourseWithSections["sections"][number];
 
+async function prereqs(courseId: string) {
+    return await db.select().from(prerequisite).where(eq(prerequisite.courseId, courseId));
+}
+
+export type Prereq = Awaited<ReturnType<typeof prereqs>>[number];
+
 export {
     userFromNetId,
     userFromUniversityId,
@@ -156,5 +162,6 @@ export {
     courses,
     cart,
     sessionsTaken,
-    coursesTakenAtSession
+    coursesTakenAtSession,
+    prereqs
 };

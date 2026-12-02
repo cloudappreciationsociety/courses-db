@@ -33,6 +33,7 @@ export async function addToCart(formData: FormData) {
         .select({ sectionId: section.sectionId })
         .from(section)
         .where(inArray(section.sectionId, requested));
+
     if (existing.length === 0) {
         return;
     }
