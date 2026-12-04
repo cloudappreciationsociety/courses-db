@@ -1,0 +1,99 @@
+.buttonCell {
+    width: 1%;
+    padding: 0.6rem 0 0.6rem 0.75rem;
+    vertical-align: top;
+}
+
+.swapButton {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--border, rgba(128, 128, 128, 0.5));
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.swapButton:hover,
+.swapButton[aria-expanded="true"] {
+    background: rgba(128, 128, 128, 0.18);
+}
+
+.swapButton:focus-visible {
+    outline: 2px solid var(--action, #2563eb);
+    outline-offset: 2px;
+}
+
+/* ---------- The list under the row ---------- */
+
+.panelRow {
+    background: rgba(128, 128, 128, 0.07);
+}
+
+.panelCell {
+    padding: 0.75rem 1rem 1rem 3.25rem;
+}
+
+.panelTitle {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    opacity: 0.75;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.25));
+    border-radius: 0.5rem;
+    background: var(--background, transparent);
+}
+
+.chooseButton {
+    padding: 0.3rem 0.9rem;
+    border: 2px solid var(--action, #2563eb);
+    border-radius: 0.5rem;
+    background: var(--action, #2563eb);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chooseButton:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.unavailable {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.error {
+    margin: 0.6rem 0 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 0.85rem;
+}

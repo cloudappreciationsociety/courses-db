@@ -155,6 +155,22 @@ async function prereqs(courseId: string) {
 
 export type Prereq = Awaited<ReturnType<typeof prereqs>>[number];
 
+async function sectionsOfCourses(courseIds: string[], sessionId: string) {
+    if (courseIds.length === 0) return [];
+    return await db.query.section.findMany({
+        where: (s, { and, eq, inArray }) => and(inArray(s.courseId, courseIds), eq(s.sessionId, sessionId)),
+        with: sectionWithDetails,
+    });
+}
+
+async function sectionsByIds(sectionIds: number[]) {
+    if (sectionIds.length === 0) return [];
+    return await db.query.section.findMany({
+        where: (s, { inArray }) => inArray(s.sectionId, sectionIds),
+        with: sectionWithDetails,
+    });
+}
+
 export {
     userFromNetId,
     userFromUniversityId,
@@ -163,5 +179,7 @@ export {
     cart,
     sessionsTaken,
     coursesTakenAtSession,
-    prereqs
+    prereqs,
+    sectionsOfCourses,
+    sectionsByIds
 };

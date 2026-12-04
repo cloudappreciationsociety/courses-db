@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, inArray } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray } from "drizzle-orm";
 import {
     course,
     gradeScale,
@@ -6,10 +6,10 @@ import {
     prerequisite,
     registrationRequest,
     section,
-    session,
     student,
     takes,
 } from "@/db/schema";
+import { enrollingSession } from "./enrollingSession";
 import { buildTree, type Attempts, type GradePoints, type PrereqNode } from "@/lib/prereqs";
 import type { Tx } from "./types";
 
@@ -28,6 +28,16 @@ export async function loadEnrollmentTargets(tx: Tx, studentId: string) {
         .orderBy(asc(section.courseId), asc(section.component), asc(section.sectionCode));
 }
 
+// The same rows as loadTargets, for an explicit list of sections instead of the cart.
+export async function loadEnrollmentTargetsByIds(tx: Tx, sectionIds: number[]) {
+    return await tx
+        .select({ section: getTableColumns(section), course: getTableColumns(course) })
+        .from(section)
+        .innerJoin(course, eq(course.courseId, section.courseId))
+        .where(inArray(section.sectionId, sectionIds))
+        .orderBy(asc(section.courseId), asc(section.component), asc(section.sectionCode));
+}
+
 export type Target = Awaited<ReturnType<typeof loadEnrollmentTargets>>[number];
 
 // Get all sections taken by us
@@ -37,7 +47,8 @@ export async function loadTakenSections(tx: Tx, studentId: string) {
             status: takes.status,
             grade: takes.grade,
             section: getTableColumns(section),
-            course: getTableColumns(course)
+            course: getTableColumns(course),
+            waitlistPosition: takes.waitlistPosition
         })
         .from(takes)
         .innerJoin(section, eq(section.sectionId, takes.sectionId))
@@ -47,8 +58,7 @@ export async function loadTakenSections(tx: Tx, studentId: string) {
 
 export type HistoryRow = Awaited<ReturnType<typeof loadTakenSections>>[number];
 
-// Locks the carted sections (in a fixed order, so two runs cannot deadlock) so seat
-// counts cannot change underneath us. Everything is read AFTER this.
+// Locks the carted sections so seat counts cannot change underneath us
 export async function lockCartSections(tx: Tx, studentId: string) {
     const inMyCart = tx
         .select({ sectionId: inCart.sectionId })
@@ -80,16 +90,8 @@ export async function loadContext(tx: Tx, studentId: string, targets: Target[]):
         .where(eq(student.universityId, studentId))
         .limit(1);
 
-    if (!me) {
-        throw new Error("Student record not found.");
-    }
-
     // Get the newest session
-    const [newest] = await tx
-        .select({ sessionId: session.sessionId })
-        .from(session)
-        .orderBy(desc(session.startDate))
-        .limit(1);
+    const [newest] = await enrollingSession(tx);
 
     const grades = await tx.select().from(gradeScale);
     const points: GradePoints = new Map(

@@ -29,7 +29,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         universityId: user.universityId
     });
 
-    redirect("/courses");
+    if (user.role == "student") {
+        redirect("/courses");
+    } else {
+        redirect("/requests");
+    }
 }
 
 export async function logout() {

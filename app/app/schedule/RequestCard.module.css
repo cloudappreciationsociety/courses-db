@@ -1,0 +1,66 @@
+.card {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+    border-radius: var(--radius, 1rem);
+}
+
+.header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.title {
+    margin: 0;
+    font-weight: 600;
+}
+
+.code {
+    font-size: 1.05rem;
+}
+
+.badge {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge[data-status="pending"] {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+}
+
+.badge[data-status="approved"] {
+    background: rgba(21, 128, 61, 0.12);
+    color: #15803d;
+}
+
+.badge[data-status="waitlisted"] {
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+}
+
+.badge[data-status="denied"] {
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+}
+
+.sections {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.note {
+    margin: 0.6rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 0.9rem;
+}

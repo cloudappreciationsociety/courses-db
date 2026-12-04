@@ -4,12 +4,10 @@ import styles from "./Navbar.module.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navLinks = [
-    { href: "/courses", label: "Courses" },
-    { href: "/schedule", label: "Schedule" }
-];
+export type NavLink = { href: string; label: string };
 
-export default function Navbar() {
+// The links come from RoleNavbar, which knows who is logged in.
+export default function Navbar({ links }: { links: NavLink[] }) {
     const pathname = usePathname();
 
     const isActive = (href: string) => {
@@ -19,7 +17,7 @@ export default function Navbar() {
 
     return (
         <nav className={styles.nav}>
-            {navLinks.map((link) => (
+            {links.map((link) => (
                 <Link
                     key={link.href}
                     href={link.href}

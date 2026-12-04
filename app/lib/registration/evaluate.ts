@@ -36,7 +36,7 @@ function parseDays(slotId: string) {
 }
 
 // Do they share a day in common and do their start-to-end intervals overlap?
-function overlaps(a: Section, b: Section) {
+export function overlaps(a: Section, b: Section) {
     return (
         a.sessionId === b.sessionId &&
         parseDays(a.timeSlotId).some((d) => parseDays(b.timeSlotId).includes(d)) &&
@@ -132,7 +132,8 @@ function evaluateCourse(targets: Target[], ctx: Ctx): Evaluation[] {
                 status: e.status,
                 grade: null,
                 section: t.section,
-                course: t.course
+                course: t.course,
+                waitlistPosition: e.waitlistPosition ?? null
             });
         }
         return e;

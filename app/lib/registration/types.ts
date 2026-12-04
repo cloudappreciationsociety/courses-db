@@ -19,3 +19,5 @@ export type CartResult = {
     checks: SectionCheck[];
     error?: string;
 };
+
+export class RegistrationError extends Error { };

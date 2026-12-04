@@ -7,6 +7,8 @@ import styles from "./page.module.css";
 import TakenCourseCard from "./TakenCourseCard";
 import EnrollingCourseCard from "./EnrollingCourseCard";
 import Cart from "./Cart";
+import RequestCard from "./RequestCard";
+import * as requests from "@/lib/requests";
 
 type SearchParams = { session?: string };
 
@@ -32,10 +34,16 @@ async function SessionSchedule({
     sessionId: string;
     isEnrolling: boolean;
 }) {
-    const [courses, cartCourses] = await Promise.all([
+    const [courses, cartCourses, courseRequests] = await Promise.all([
         queries.coursesTakenAtSession(studentId, sessionId),
         isEnrolling ? queries.cart(studentId) : Promise.resolve([]),
+        requests.requestsOfStudent(studentId, sessionId),
     ]);
+
+    // Swap candidates: every section of the enrolled courses in this session.
+    const courseSections = isEnrolling
+        ? await queries.sectionsOfCourses(courses.map((c) => c.courseId), sessionId)
+        : [];
 
     return (
         <>
@@ -75,11 +83,26 @@ async function SessionSchedule({
                                 </span>
                             </header>
                             {courses.map((c) => (
-                                <EnrollingCourseCard key={c.courseId} course={c} />
+                                <EnrollingCourseCard
+                                    key={c.courseId}
+                                    course={c}
+                                    manage={{ courseSections: courseSections.filter((s) => s.courseId === c.courseId) }}
+                                />
                             ))}
                         </section>
                     )}
                 </>
+            )}
+
+            {courseRequests.length > 0 && (
+                <section className={styles.block}>
+                    <header className={styles.blockHeader}>
+                        <h2 className={styles.blockTitle}>Requests</h2>
+                    </header>
+                    {courseRequests.map((g) => (
+                        <RequestCard key={g.key} request={g} />
+                    ))}
+                </section>
             )}
         </>
     );

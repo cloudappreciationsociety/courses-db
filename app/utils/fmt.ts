@@ -105,3 +105,8 @@ export function location(s: SectionWithDetails) {
 export function waitlistPosition(position: number) {
     return `Waitlist position ${position}.`;
 }
+
+// "Lecture A · M,W 11:00 - 12:20 · Campbell, Sam"
+export function sectionBrief(s: SectionWithDetails) {
+    return `${sectionTitle(s)} · ${timeSlot(s)} · ${instructors(s)}`;
+}

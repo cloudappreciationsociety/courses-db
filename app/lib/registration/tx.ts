@@ -1,6 +1,15 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql, asc, inArray } from "drizzle-orm";
 import { registrationRequest, section, takes } from "@/db/schema";
 import type { Tx } from "./types";
+
+export async function updateSectionStatus(tx: Tx, sectionId: number) {
+    await tx
+        .update(section)
+        .set({
+            status: sql`CASE WHEN ${section.waitlistCount} > 0 OR ${section.enrolledCount} >= ${section.capacity} THEN 'waitlist' ELSE 'open' END`,
+        })
+        .where(and(eq(section.sectionId, sectionId), inArray(section.status, ["open", "waitlist"])));
+}
 
 export async function writeEnrolled(tx: Tx, studentId: string, sectionId: number) {
     await tx
@@ -11,13 +20,9 @@ export async function writeEnrolled(tx: Tx, studentId: string, sectionId: number
             set: { status: "enrolled", waitlistPosition: null, grade: null },
         });
 
-    // Update section status
     await tx
         .update(section)
-        .set({
-            enrolledCount: sql`${section.enrolledCount} + 1`,
-            status: sql`CASE WHEN ${section.enrolledCount} + 1 >= ${section.capacity} THEN 'waitlist' ELSE 'open' END`,
-        })
+        .set({ enrolledCount: sql`${section.enrolledCount} + 1` })
         .where(eq(section.sectionId, sectionId));
 }
 
@@ -46,7 +51,83 @@ export async function writeWaitlisted(tx: Tx, studentId: string, sectionId: numb
     return position;
 }
 
-export async function writeRequest(
+export async function writeDroppedEnrolled(tx: Tx, studentId: string, sectionId: number) {
+    await tx
+        .update(takes)
+        .set({ status: "dropped", waitlistPosition: null })
+        .where(and(eq(takes.studentId, studentId), eq(takes.sectionId, sectionId)));
+
+    await tx
+        .update(section)
+        .set({ enrolledCount: sql`${section.enrolledCount} - 1` })
+        .where(eq(section.sectionId, sectionId));
+}
+
+// Everyone behind the student moves up one place
+export async function writeDroppedWaitlisted(tx: Tx, studentId: string, sectionId: number, position: number) {
+    await tx
+        .update(takes)
+        .set({ status: "dropped", waitlistPosition: null })
+        .where(and(eq(takes.studentId, studentId), eq(takes.sectionId, sectionId)));
+
+    await tx
+        .update(takes)
+        .set({ waitlistPosition: sql`${takes.waitlistPosition} - 1` })
+        .where(
+            and(
+                eq(takes.sectionId, sectionId),
+                eq(takes.status, "waitlisted"),
+                gt(takes.waitlistPosition, position),
+            ),
+        );
+
+    await tx
+        .update(section)
+        .set({ waitlistCount: sql`${section.waitlistCount} - 1` })
+        .where(eq(section.sectionId, sectionId));
+}
+
+export async function promoteWaitlist(tx: Tx, sectionId: number) {
+    const [{ capacity, enrolledCount }] = await tx
+        .select({ capacity: section.capacity, enrolledCount: section.enrolledCount })
+        .from(section)
+        .where(eq(section.sectionId, sectionId));
+
+    const freeSeats = capacity - enrolledCount;
+    for (let i = 0; i < freeSeats; ++i) {
+        const [next] = await tx
+            .select({ studentId: takes.studentId })
+            .from(takes)
+            .where(and(eq(takes.status, "waitlist"), eq(takes.sectionId, sectionId)))
+            .orderBy(asc(takes.waitlistPosition))
+            .limit(1);
+
+        // Reached end of waitlist
+        if (!next) {
+            break;
+        }
+
+        await tx
+            .update(takes)
+            .set({ status: "enrolled", waitlistPosition: null })
+            .where(and(eq(takes.studentId, next.studentId), eq(takes.sectionId, sectionId)));
+
+        await tx
+            .update(takes)
+            .set({ waitlistPosition: sql`${takes.waitlistPosition} - 1` })
+            .where(and(eq(takes.status, "waitlist"), eq(takes.sectionId, sectionId)));
+
+        await tx
+            .update(section)
+            .set({
+                enrolledCount: sql`${section.enrolledCount} + 1`,
+                waitlistCount: sql`${section.waitlistCount} - 1`
+            })
+            .where(eq(section.sectionId, sectionId));
+    }
+}
+
+export async function writeEnrollRequest(
     tx: Tx,
     studentId: string,
     sectionId: number,
@@ -54,5 +135,31 @@ export async function writeRequest(
 ) {
     await tx
         .insert(registrationRequest)
-        .values({ studentId, requestType: "enroll", addSectionId: sectionId, status });
+        .values({
+            studentId,
+            requestType: "enroll",
+            addSectionId: sectionId,
+            status
+        });
+}
+
+export async function writeDropRequest(tx: Tx, studentId: string, sectionId: number) {
+    await tx
+        .insert(registrationRequest)
+        .values({
+            studentId,
+            requestType: "drop",
+            dropSectionId: sectionId,
+            status: "approved"
+        });
+}
+
+export async function writeSwapRequest(tx: Tx, studentId: string, fromSectionId: number, toSectionId: number) {
+    await tx.insert(registrationRequest).values({
+        studentId,
+        requestType: "swap",
+        dropSectionId: fromSectionId,
+        addSectionId: toSectionId,
+        status: "approved",
+    });
 }

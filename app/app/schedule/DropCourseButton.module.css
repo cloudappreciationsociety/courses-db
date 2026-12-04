@@ -1,0 +1,52 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* Sits on the course's coloured header, so it uses the header's ink colour. */
+.button {
+    padding: 0.35rem 0.9rem;
+    border: 2px solid var(--course-ink, #ffffff);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--course-ink, #ffffff);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--action, #2563eb);
+    outline-offset: 2px;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.error {
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 0.85rem;
+    max-width: 22rem;
+    text-align: left;
+}
