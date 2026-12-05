@@ -23,7 +23,9 @@ const sectionWithDetails = {
         with: { building: true }
     },
     teaches: {
-        with: { appUser: true }
+        // Only the name: these sections are passed to client components, and the full
+        // app_user row would send the instructor's password hash to the browser.
+        with: { appUser: { columns: { firstName: true, lastName: true } } }
     },
 } as const;
 
@@ -155,6 +157,12 @@ async function prereqs(courseId: string) {
 
 export type Prereq = Awaited<ReturnType<typeof prereqs>>[number];
 
+// Prerequisite rows of several courses in one query (the catalog page).
+async function prereqsOfCourses(courseIds: string[]): Promise<Prereq[]> {
+    if (courseIds.length === 0) return [];
+    return await db.select().from(prerequisite).where(inArray(prerequisite.courseId, courseIds));
+}
+
 async function sectionsOfCourses(courseIds: string[], sessionId: string) {
     if (courseIds.length === 0) return [];
     return await db.query.section.findMany({
@@ -180,6 +188,7 @@ export {
     sessionsTaken,
     coursesTakenAtSession,
     prereqs,
+    prereqsOfCourses,
     sectionsOfCourses,
     sectionsByIds
 };

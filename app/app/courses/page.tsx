@@ -1,12 +1,14 @@
-import styles from "./page.module.css";
-import { verifySession } from "@/lib/dal";
-import type { TimeString, Day } from "@/types";
 import { Suspense } from "react";
+import { verifySession } from "@/lib/dal";
 import * as queries from "@/lib/queries";
-import CourseCard from "@/components/shared/CourseCard";
-import Cart from "./Cart";
+import { buildTree } from "@/lib/prereqs";
+import type { Day, TimeString } from "@/types";
+import Page from "@/components/layout/Page";
+import ui from "@/components/ui/ui.module.css";
+import CartSidebar from "./CartSidebar";
+import CourseCard from "./CourseCard";
 import CourseSearch from "./CourseSearch";
-import Topbar from "@/components/topbar/Topbar";
+import styles from "./page.module.css";
 
 type SearchParams = {
     keywordQuery?: string;
@@ -26,80 +28,58 @@ function getDefaultSessionId(sessions: queries.Session[]) {
 async function normalizeSearchParams(searchParamsPromise: Promise<SearchParams>) {
     const searchParams = await searchParamsPromise;
 
-    if (!searchParams.keywordQuery) {
-        searchParams.keywordQuery = "";
-    }
-
-    if (!searchParams.session) {
-        const sessions = await queries.allSessions();
-        searchParams.session = getDefaultSessionId(sessions);
-    }
-
-    return searchParams
+    return {
+        keywordQuery: searchParams.keywordQuery ?? "",
+        session: searchParams.session ?? getDefaultSessionId(await queries.allSessions()),
+    };
 }
 
-function LoadingCourseList() {
-    return (<p className={styles.muted}>Loading courses...</p>);
-}
-
-async function AsyncCourseList({ searchParamsPromise }: { searchParamsPromise: Promise<SearchParams> }) {
-    const searchParams = await normalizeSearchParams(searchParamsPromise);
-    const courses = await queries.courses(searchParams.keywordQuery!, searchParams.session!);
+async function CourseList({ searchParamsPromise }: { searchParamsPromise: Promise<SearchParams> }) {
+    const { keywordQuery, session } = await normalizeSearchParams(searchParamsPromise);
+    const courses = (await queries.courses(keywordQuery, session)).filter((c) => c.sections.length > 0);
 
     if (courses.length === 0) {
-        return (
-            <p>No courses found.</p>
-        );
+        return <p className={ui.muted}>No courses found.</p>;
     }
 
-    return (
-        courses.filter((c) => c.sections.length > 0).map((c) => <CourseCard key={c.courseId} course={c} />)
-    );
+    // Each course's prerequisite tree, from one query for the whole page.
+    const prereqRows = await queries.prereqsOfCourses(courses.map((c) => c.courseId));
+    const prerequisitesOf = (courseId: string) => buildTree(prereqRows.filter((r) => r.courseId === courseId));
+
+    return courses.map((c) => <CourseCard key={c.courseId} course={c} prerequisites={prerequisitesOf(c.courseId)} />);
 }
 
-function LoadingCart() {
-    return (<p className={styles.muted}>Loading cart...</p>);
-}
-
-async function AsyncCart() {
+async function Cart() {
     const auth = await verifySession();
+
     // Only students have a cart.
     if (auth.role !== "student") {
         return null;
     }
 
-    const coursesInCart = await queries.cart(auth.universityId!);
-
-    return <Cart courses={coursesInCart} />;
+    return <CartSidebar courses={await queries.cart(auth.universityId!)} />;
 }
 
-export default function CoursesPage({
-    searchParams,
-}: {
-    searchParams: Promise<SearchParams>;
-}) {
+export default function CoursesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
     return (
-        <main className={styles.page}>
-            <Topbar />
-            <h1 className={styles.title}>Course Catalog</h1>
-
-            <div className={styles.mainContent}>
-                <div className={styles.leftContainer}>
+        <Page title="Course Catalog">
+            <div className={styles.columns}>
+                <aside className={styles.side}>
                     <Suspense>
                         <CourseSearch />
                     </Suspense>
 
-                    <Suspense fallback={<LoadingCart />}>
-                        <AsyncCart />
+                    <Suspense fallback={<p className={ui.muted}>Loading cart...</p>}>
+                        <Cart />
                     </Suspense>
-                </div>
+                </aside>
 
-                <div className={styles.rightContainer}>
-                    <Suspense fallback={<LoadingCourseList />}>
-                        <AsyncCourseList searchParamsPromise={searchParams} />
+                <div className={styles.list}>
+                    <Suspense fallback={<p className={ui.muted}>Loading courses...</p>}>
+                        <CourseList searchParamsPromise={searchParams} />
                     </Suspense>
                 </div>
             </div>
-        </main>
+        </Page>
     );
 }

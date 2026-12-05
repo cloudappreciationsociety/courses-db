@@ -1,9 +1,12 @@
-import type { SectionWithDetails } from "@/lib/queries";
-import { SectionComponent } from "@/types";
+import type { section as sectionTable } from "@/db/schema";
+import type { SectionComponent } from "@/types";
 
-const componentSortOrder = ["lecture", "laboratory", "recitation"] as const;
+type Section = Pick<typeof sectionTable.$inferSelect, "component" | "sectionCode">;
 
-export function section(a: SectionWithDetails, b: SectionWithDetails) {
+const componentSortOrder: SectionComponent[] = ["lecture", "laboratory", "recitation"];
+
+// Lecture first, then lab, then recitation, then section code
+export function section(a: Section, b: Section) {
     const componentRankA = componentSortOrder.indexOf(a.component as SectionComponent);
     const componentRankB = componentSortOrder.indexOf(b.component as SectionComponent);
 

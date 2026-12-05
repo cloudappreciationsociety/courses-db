@@ -1,15 +1,11 @@
 import Link from "next/link";
-import styles from "./SessionTabs.module.css";
 import type { Session } from "@/lib/queries";
+import Badge from "@/components/ui/Badge";
 import { fmt } from "@/utils";
+import styles from "./SessionTabs.module.css";
 
-export default function SessionTabs({
-    sessions,
-    selectedId,
-}: {
-    sessions: Session[];
-    selectedId: string;
-}) {
+// One tab per session; the first is the session being enrolled in
+export default function SessionTabs({ sessions, selectedId }: { sessions: Session[]; selectedId: string }) {
     return (
         <nav aria-label="Sessions">
             <ul className={styles.tabs}>
@@ -21,7 +17,7 @@ export default function SessionTabs({
                             aria-current={s.sessionId === selectedId ? "page" : undefined}
                         >
                             {fmt.sessionLabel(s)}
-                            {(i === 0) && <span className={styles.badge}>Enrolling</span>}
+                            {i === 0 && <Badge>Enrolling</Badge>}
                         </Link>
                     </li>
                 ))}

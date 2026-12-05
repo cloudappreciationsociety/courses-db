@@ -1,18 +1,24 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@iconify/react";
+import Alert from "@/components/ui/Alert";
+import Button from "@/components/ui/Button";
+import ui from "@/components/ui/ui.module.css";
+import { useResultAction } from "@/hooks/useResultAction";
+import { cx } from "@/utils";
 import { swap } from "./actions";
-import rowStyles from "./EnrollingCourseCard.module.css";
+import tableStyles from "./EnrollingCourseCard.module.css";
 import styles from "./SwapRow.module.css";
 
 export type SwapOption = {
     sectionId: number;
-    title: string; // "Lecture B"
-    brief: string; // "T,Th 14:00 - 15:20 · Kendall, Sarah"
-    unavailable?: string; // "Full", "Closed", "Canceled": shown instead of a button
+    brief: ReactNode; // a <SectionBrief> rendered on the server
+    unavailable?: string; // "Full", "Closed", "Canceled": shown instead of the button
 };
 
+// An enrolled section's row with a swap button in front. Opening it adds a full-width row
+// underneath that lists the other sections of the same component.
 export default function SwapRow({
     sectionId,
     options,
@@ -25,35 +31,25 @@ export default function SwapRow({
     children: ReactNode;
 }) {
     const [open, setOpen] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [pending, startTransition] = useTransition();
-
-    function performSwap(toSectionId: number) {
-        startTransition(async () => {
-            const result = await swap(sectionId, toSectionId);
-            if (result.error) {
-                setError(result.error);
-            }
-        });
-    }
+    const { run, pending, error, clearError } = useResultAction(swap);
 
     return (
         <>
-            <tr className={rowStyles.row}>
+            <tr className={tableStyles.row}>
                 <td className={styles.buttonCell}>
-                    <button
-                        type="button"
-                        className={styles.swapButton}
+                    <Button
+                        variant="neutral"
+                        size="round"
                         aria-expanded={open}
                         aria-label="Swap section"
                         title="Swap section"
                         onClick={() => {
                             setOpen(!open);
-                            setError(null);
+                            clearError();
                         }}
                     >
                         <Icon icon="carbon:arrows-horizontal" width="1.2rem" height="1.2rem" />
-                    </button>
+                    </Button>
                 </td>
                 {children}
             </tr>
@@ -61,36 +57,30 @@ export default function SwapRow({
             {open && (
                 <tr className={styles.panelRow}>
                     <td colSpan={columns} className={styles.panelCell}>
-                        <h3 className={styles.panelTitle}>Swap section</h3>
+                        <h3 className={cx(ui.eyebrow, styles.panelTitle)}>Swap section</h3>
 
-                        <ul className={styles.options}>
+                        <ul className={ui.plainList}>
                             {options.map((o) => (
-                                <li key={o.sectionId} className={styles.option}>
-                                    <span>
-                                        <strong>{o.title}</strong> · {o.brief}
-                                    </span>
+                                <li key={o.sectionId} className={cx(ui.row, styles.option)}>
+                                    {o.brief}
 
                                     {o.unavailable ? (
                                         <span className={styles.unavailable}>{o.unavailable}</span>
                                     ) : (
-                                        <button
-                                            type="button"
-                                            className={styles.chooseButton}
+                                        <Button
+                                            variant="primary"
+                                            size="small"
                                             disabled={pending}
-                                            onClick={() => performSwap(o.sectionId)}
+                                            onClick={() => run(sectionId, o.sectionId)}
                                         >
                                             {pending ? "Swapping..." : "Swap"}
-                                        </button>
+                                        </Button>
                                     )}
                                 </li>
                             ))}
                         </ul>
 
-                        {error && (
-                            <p role="alert" className={styles.error}>
-                                {error}
-                            </p>
-                        )}
+                        {error && <Alert className={styles.error}>{error}</Alert>}
                     </td>
                 </tr>
             )}

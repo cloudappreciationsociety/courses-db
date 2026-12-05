@@ -1,0 +1,29 @@
+.brief {
+    min-width: 0;
+}
+
+.inline {
+    display: inline;
+}
+
+/* Fields one per line (narrow places like the catalog's cart). */
+.stacked {
+    display: grid;
+}
+
+.stacked .field:not(:first-child) {
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+
+.title {
+    font-weight: 600;
+}
+
+/* One line, cut with an ellipsis instead of wrapping. */
+.truncate {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -1,27 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
+import Alert from "@/components/ui/Alert";
+import Button from "@/components/ui/Button";
+import { useResultAction } from "@/hooks/useResultAction";
 import { drop } from "./actions";
 import styles from "./DropCourseButton.module.css";
 
-// Top right of an enrolled course card. Drops every section of the course.
 export default function DropCourseButton({ courseId }: { courseId: string }) {
     const [confirming, setConfirming] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [pending, startTransition] = useTransition();
-
-    function performDrop() {
-        startTransition(async () => {
-            const result = await drop(courseId);
-            if (result.error) {
-                setError(result.error)
-            };
-        });
-    }
+    const { run, pending, error, clearError } = useResultAction(drop);
 
     function cancel() {
         setConfirming(false);
-        setError(null);
+        clearError();
     }
 
     return (
@@ -29,24 +21,20 @@ export default function DropCourseButton({ courseId }: { courseId: string }) {
             {confirming ? (
                 <div className={styles.confirm}>
                     <span>Drop course?</span>
-                    <button type="button" className={styles.button} disabled={pending} onClick={performDrop}>
+                    <Button variant="onAccent" size="small" disabled={pending} onClick={() => run(courseId)}>
                         {pending ? "Dropping..." : "Confirm"}
-                    </button>
-                    <button type="button" className={styles.button} disabled={pending} onClick={cancel}>
+                    </Button>
+                    <Button variant="onAccent" size="small" disabled={pending} onClick={cancel}>
                         Cancel
-                    </button>
+                    </Button>
                 </div>
             ) : (
-                <button type="button" className={styles.button} onClick={() => setConfirming(true)}>
+                <Button variant="onAccent" size="small" onClick={() => setConfirming(true)}>
                     Drop course
-                </button>
+                </Button>
             )}
 
-            {error && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
+            {error && <Alert className={styles.error}>{error}</Alert>}
         </div>
     );
 }

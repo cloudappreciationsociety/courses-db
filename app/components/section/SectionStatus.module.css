@@ -1,0 +1,21 @@
+.status {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status[data-status="open"] {
+    color: var(--success);
+}
+
+.status[data-status="waitlist"] {
+    color: var(--warning);
+}
+
+.status[data-status="closed"] {
+    color: var(--danger);
+}
+
+.status[data-status="canceled"] {
+    color: var(--neutral);
+    text-decoration: line-through;
+}

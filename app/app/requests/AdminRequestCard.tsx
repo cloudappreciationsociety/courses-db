@@ -1,48 +1,25 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
+import Alert from "@/components/ui/Alert";
+import Button from "@/components/ui/Button";
+import ui from "@/components/ui/ui.module.css";
+import { cx } from "@/utils";
 import { respondToRequests } from "./actions";
 import styles from "./AdminRequestCard.module.css";
 
-export default function AdminRequestCard({
-    requestIds,
-    studentName,
-    courseId,
-    courseTitle,
-    sections,
-}: {
-    requestIds: number[];
-    studentName: string;
-    courseId: string;
-    courseTitle: string;
-    sections: string[]; // one-line briefs
-}) {
+export default function AdminRequestCard({ requestIds, children }: { requestIds: number[]; children: ReactNode }) {
     const [open, setOpen] = useState(false);
     const [state, action, pending] = useActionState(respondToRequests, null);
 
     return (
-        <article className={styles.card}>
+        <article className={cx(ui.card, styles.card)}>
             <div className={styles.summary}>
-                <div className={styles.info}>
-                    <p className={styles.student}>{studentName}</p>
-                    <p className={styles.course}>
-                        <span className={styles.code}>{courseId}</span> {courseTitle}
-                    </p>
-                    <ul className={styles.sections}>
-                        {sections.map((brief) => (
-                            <li key={brief}>{brief}</li>
-                        ))}
-                    </ul>
-                </div>
+                <div className={styles.info}>{children}</div>
 
-                <button
-                    type="button"
-                    className={styles.respond}
-                    aria-expanded={open}
-                    onClick={() => setOpen(!open)}
-                >
+                <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
                     Respond
-                </button>
+                </Button>
             </div>
 
             {open && (
@@ -51,9 +28,9 @@ export default function AdminRequestCard({
                         <input key={id} type="hidden" name="requestId" value={id} />
                     ))}
 
-                    <label className={styles.field}>
+                    <label className={ui.field}>
                         Note to the student (optional)
-                        <textarea name="note" rows={3} maxLength={1000} className={styles.textarea} />
+                        <textarea name="note" rows={3} maxLength={1000} className={cx(ui.input, styles.textarea)} />
                     </label>
 
                     <fieldset className={styles.choices}>
@@ -66,15 +43,11 @@ export default function AdminRequestCard({
                         </label>
                     </fieldset>
 
-                    {state?.error && (
-                        <p role="alert" className={styles.error}>
-                            {state.error}
-                        </p>
-                    )}
+                    {state?.error && <Alert>{state.error}</Alert>}
 
-                    <button type="submit" disabled={pending} className={styles.submit}>
+                    <Button type="submit" variant="primary" disabled={pending} className={styles.submit}>
                         {pending ? "Submitting..." : "Submit"}
-                    </button>
+                    </Button>
                 </form>
             )}
         </article>

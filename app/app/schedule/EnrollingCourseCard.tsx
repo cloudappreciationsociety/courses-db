@@ -1,29 +1,32 @@
-import type { CourseWithSections, EnrolledCourseWithSections, SectionWithDetails } from "@/lib/queries";
+import type { CourseWithSections, SectionWithDetails, EnrolledSectionWithDetails } from "@/lib/queries";
 import type { SectionCheck } from "@/lib/registration/types";
-import styles from "./EnrollingCourseCard.module.css";
-import { fmt } from "@/utils";
-import { CourseTitle } from "@/components/shared/CourseCard";
-import EnrollmentStatusIcon, { type StatusKind } from "./EnrollmentStatusIcon";
+import CourseTitle from "@/components/course/CourseTitle";
+import SectionBrief from "@/components/section/SectionBrief";
+import SectionStatus from "@/components/section/SectionStatus";
+import ui from "@/components/ui/ui.module.css";
+import { cmp, cx, fmt } from "@/utils";
 import DropCourseButton from "./DropCourseButton";
+import EnrollmentStatusIcon from "./EnrollmentStatusIcon";
 import SwapRow, { type SwapOption } from "./SwapRow";
+import styles from "./EnrollingCourseCard.module.css";
 
-type CardSection = SectionWithDetails & Partial<Pick<EnrolledCourseWithSections["sections"][number], "enrollment">>;
+type CardSection = SectionWithDetails & Partial<Pick<EnrolledSectionWithDetails, "enrollment">>;
+type CardCourse = Omit<CourseWithSections, "sections"> & { sections: CardSection[] };
 
-type CardCourse = Omit<CourseWithSections, "sections"> & {
-    sections: CardSection[];
-};
-
-// Given for a card in the "Enrolled courses" list: adds the drop button and the swap buttons.
-// courseSections = every section of this course in the session (the swap candidates).
+// Given for a card in the "Enrolled courses" list: adds the drop and swap buttons
+// courseSections = every section of this course in the session (the swap candidates)
 type Manage = { courseSections: SectionWithDetails[] };
 
-type StatusDetails = {
+const COLUMNS = ["Section", "Instructor", "Location", "Time", "Class Status", "Enrollment Status"];
+
+export type StatusKind = "enrolled" | "waitlisted" | "pending" | "blocked" | "unchecked";
+
+export type StatusDetails = {
     kind: StatusKind;
     messages: string[];
 };
 
-// A section already in takes (the enrolled list) shows its own status; a cart section shows
-// the latest verify/enroll result for it, if there is one.
+// Summarize the latest verify/enroll result for it, if there is one
 function getStatusDetails(s: CardSection, check: SectionCheck | undefined): StatusDetails {
     if (check) {
         const messages = [...check.messages];
@@ -47,53 +50,48 @@ function getStatusDetails(s: CardSection, check: SectionCheck | undefined): Stat
     return { kind: "unchecked", messages: [] };
 }
 
+// Why a section cannot be swapped into, or undefined if it can
 function unavailableReason(s: SectionWithDetails) {
-    if (s.status === "canceled") return "Canceled";
-    if (s.status === "closed") return "Closed";
-    if (s.enrolledCount >= s.capacity) return "Full";
+    if (s.status === "canceled") {
+        return "Canceled";
+    }
+    if (s.status === "closed") {
+        return "Closed";
+    }
+    if (s.enrolledCount >= s.capacity) {
+        return "Full";
+    }
     return undefined;
 }
 
-// The other sections of the same component, as small serializable briefs.
+
+// Get the other sections of the same component
 function swapOptions(s: CardSection, courseSections: SectionWithDetails[]): SwapOption[] {
     return courseSections
         .filter((o) => o.component === s.component && o.sectionId !== s.sectionId)
-        .toSorted((a, b) => a.sectionCode.localeCompare(b.sectionCode))
+        .toSorted(cmp.section)
         .map((o) => ({
             sectionId: o.sectionId,
-            title: fmt.sectionTitle(o),
-            brief: `${fmt.timeSlot(o)} · ${fmt.instructors(o)}`,
+            brief: <SectionBrief section={o} fields={["title", "time", "instructors"]} />,
             unavailable: unavailableReason(o),
         }));
 }
 
-const COLUMNS = 6;
-
-function EnrollingSection({
-    section: s,
-    check,
-    manage,
-}: {
-    section: CardSection;
-    check?: SectionCheck;
-    manage?: Manage;
-}) {
+function EnrollingSection({ section: s, check, manage }: { section: CardSection; check?: SectionCheck; manage?: Manage }) {
     const { kind, messages } = getStatusDetails(s, check);
 
     const cells = (
         <>
-            <th scope="row" data-label="Section" className={styles.name}>
+            <th scope="row" className={styles.name}>
                 {fmt.sectionTitle(s)}
             </th>
-            <td data-label="Instructor">{fmt.instructors(s)}</td>
-            <td data-label="Location">{fmt.location(s)}</td>
-            <td data-label="Time">{fmt.timeSlot(s)}</td>
-            <td data-label="Class Status">
-                <span className={styles.status} data-status={s.status}>
-                    {fmt.sectionStatusLabel(s)}
-                </span>
+            <td>{fmt.instructors(s)}</td>
+            <td>{fmt.location(s)}</td>
+            <td>{fmt.timeSlot(s)}</td>
+            <td>
+                <SectionStatus section={s} />
             </td>
-            <td data-label="Enrollment Status">
+            <td>
                 <EnrollmentStatusIcon kind={kind} messages={messages} />
             </td>
         </>
@@ -103,8 +101,7 @@ function EnrollingSection({
         return <tr className={styles.row}>{cells}</tr>;
     }
 
-    // Only an enrolled section can be swapped (not a waitlisted one), and only if there is
-    // another section of the same component to swap to.
+    // Only an enrolled section can be swapped and only if there is another section of the same component to swap to
     const options = s.enrollment?.status === "enrolled" ? swapOptions(s, manage.courseSections) : [];
 
     if (options.length === 0) {
@@ -117,7 +114,7 @@ function EnrollingSection({
     }
 
     return (
-        <SwapRow sectionId={s.sectionId} options={options} columns={COLUMNS + 1}>
+        <SwapRow sectionId={s.sectionId} options={options} columns={COLUMNS.length + 1}>
             {cells}
         </SwapRow>
     );
@@ -132,31 +129,26 @@ export default function EnrollingCourseCard({
     checks?: Record<number, SectionCheck>;
     manage?: Manage;
 }) {
-    const sections = c.sections.toSorted(
-        (a, b) => a.component.localeCompare(b.component) || a.sectionCode.localeCompare(b.sectionCode),
-    );
-
     return (
-        <article className={styles.card}>
+        <article className={cx(ui.card, styles.card)}>
             <header className={styles.header}>
                 <CourseTitle course={c} />
                 {manage && <DropCourseButton courseId={c.courseId} />}
             </header>
 
             <table className={styles.table}>
-                <thead className={styles.columns}>
-                    <tr>
+                <thead>
+                    <tr className={ui.eyebrow}>
                         {manage && <th scope="col" aria-label="Actions" />}
-                        <th scope="col">Section</th>
-                        <th scope="col">Instructor</th>
-                        <th scope="col">Location</th>
-                        <th scope="col">Time</th>
-                        <th scope="col">Class Status</th>
-                        <th scope="col">Enrollment Status</th>
+                        {COLUMNS.map((name) => (
+                            <th key={name} scope="col">
+                                {name}
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
-                    {sections.map((s) => (
+                    {c.sections.toSorted(cmp.section).map((s) => (
                         <EnrollingSection key={s.sectionId} section={s} check={checks?.[s.sectionId]} manage={manage} />
                     ))}
                 </tbody>

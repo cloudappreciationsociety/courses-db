@@ -4,6 +4,7 @@ import { and, asc, eq, isNotNull, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { appUser, course, registrationRequest, section } from "@/db/schema";
 import * as queries from "@/lib/queries";
+import { cmp } from "@/utils";
 
 type Section = Awaited<ReturnType<typeof queries.sectionsByIds>>[number];
 
@@ -12,10 +13,10 @@ export type CourseRequest = {
     key: string;
     requestIds: number[]; // Requests for each section
     studentName: string;
-    courseId: string;
-    courseTitle: string;
+    course: { courseId: string; title: string; credits: string };
     status: "pending" | "approved" | "denied" | "waitlisted";
     adminNote: string | null;
+    submittedAt: number | null;
     reviewedAt: number | null; // ms since the epoch
     sections: Section[]; // Sections being requested
 };
@@ -29,6 +30,7 @@ async function loadCourseRequests(where: SQL | undefined): Promise<CourseRequest
             lastName: appUser.lastName,
             courseId: course.courseId,
             courseTitle: course.title,
+            courseCredits: course.credits,
             sectionId: section.sectionId,
             status: registrationRequest.status,
             adminNote: registrationRequest.adminNote,
@@ -56,10 +58,10 @@ async function loadCourseRequests(where: SQL | undefined): Promise<CourseRequest
                 key,
                 requestIds: [],
                 studentName: `${r.firstName} ${r.lastName}`,
-                courseId: r.courseId,
-                courseTitle: r.courseTitle,
+                course: { courseId: r.courseId, title: r.courseTitle, credits: r.courseCredits },
                 status: "approved",
                 adminNote: r.adminNote,
+                submittedAt: r.submittedAt ? new Date(r.submittedAt).getTime() : null,
                 reviewedAt: r.reviewedAt ? new Date(r.reviewedAt).getTime() : null,
                 sections: [],
             };
@@ -80,7 +82,7 @@ async function loadCourseRequests(where: SQL | undefined): Promise<CourseRequest
     }
 
     for (const g of requests.values()) {
-        g.sections.sort((a, b) => a.component.localeCompare(b.component) || a.sectionCode.localeCompare(b.sectionCode));
+        g.sections.sort(cmp.section);
     }
 
     return [...requests.values()];

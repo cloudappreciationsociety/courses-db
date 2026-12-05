@@ -1,0 +1,30 @@
+/* Drawn with borders, so it takes the text colour. */
+.chevron {
+    flex: none;
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transition: transform 0.15s ease;
+}
+
+/* Points down when closed, up when open. */
+.down {
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.down[data-open="true"] {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+/* Points right when closed, down when open. Inside a <details>, it follows the
+   details' own open state, so no React state is needed. */
+.right {
+    transform: rotate(-45deg);
+}
+
+.right[data-open="true"],
+details[open] > summary .right {
+    transform: rotate(45deg);
+}

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdminId } from "@/lib/dal";
 import { RegistrationError, reviewRequests } from "@/lib/registration";
 
-// Submit on a response panel. The hidden requestId fields name the requests being answered.
 export async function respondToRequests(
     _prev: { error?: string } | null,
     formData: FormData,

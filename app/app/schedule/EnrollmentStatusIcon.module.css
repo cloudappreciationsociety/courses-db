@@ -1,35 +1,31 @@
 .icon {
     display: inline-grid;
     place-items: center;
-    cursor: help;
     border-radius: 50%;
-}
-
-.icon:focus-visible {
-    outline: 2px solid var(--action, #2563eb);
-    outline-offset: 2px;
+    cursor: help;
 }
 
 .icon[data-kind="enrolled"] {
-    color: #15803d;
+    color: var(--success);
 }
 
 .icon[data-kind="waitlisted"] {
-    color: #d97706;
+    color: var(--warning);
 }
 
 .icon[data-kind="pending"] {
-    color: #2563eb;
+    color: var(--action);
 }
 
 .icon[data-kind="blocked"] {
-    color: #dc2626;
+    color: var(--danger);
 }
 
 .icon[data-kind="unchecked"] {
-    color: #6b7280;
+    color: var(--neutral);
 }
 
+/* Lives in <body>, positioned from the icon's screen position (see the component). */
 .tooltip {
     position: fixed;
     z-index: 1000;
@@ -42,15 +38,14 @@
     max-width: 22rem;
     padding: 0.6rem 0.75rem;
 
-    border-radius: 0.5rem;
-    background: #1f2937;
+    border-radius: var(--radius);
+    background: var(--tooltip-bg);
     color: #ffffff;
-    font-size: 0.85rem;
-    font-weight: 400;
+    font-size: var(--text-sm);
     line-height: 1.4;
-    text-align: left;
     white-space: pre-line;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow);
 
+    /* Never takes the hover from the icon, so it cannot flicker. */
     pointer-events: none;
 }

@@ -15,13 +15,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     const [user] = await queries.userFromNetId(netId);
 
     if (!user) {
-        return { error: "Invalid Net ID." };
+        return { error: "Invalid Net ID or password." };
     }
 
     const isPasswordOk = await bcrypt.compare(password, user.password);
 
     if (!isPasswordOk) {
-        return { error: "Invalid password." };
+        return { error: "Invalid Net ID or password." };
     }
 
     await createSession({

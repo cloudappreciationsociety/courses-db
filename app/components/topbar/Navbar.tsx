@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 
 export type NavLink = { href: string; label: string };
 
-// The links come from RoleNavbar, which knows who is logged in.
 export default function Navbar({ links }: { links: NavLink[] }) {
     const pathname = usePathname();
 
@@ -22,7 +21,7 @@ export default function Navbar({ links }: { links: NavLink[] }) {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive(link.href) ? "page" : undefined}
-                    className={styles.navLink}
+                    className={styles.link}
                 >
                     {link.label}
                 </Link>

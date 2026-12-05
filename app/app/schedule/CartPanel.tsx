@@ -4,12 +4,17 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { CourseWithSections } from "@/lib/queries";
 import type { CartResult } from "@/lib/registration/types";
+import Alert from "@/components/ui/Alert";
+import Button, { buttonClass } from "@/components/ui/Button";
+import ui from "@/components/ui/ui.module.css";
 import { submitCart } from "./actions";
 import EnrollingCourseCard from "./EnrollingCourseCard";
-import styles from "./Cart.module.css";
+import styles from "./CartPanel.module.css";
 
 function summarize(result: CartResult) {
-    if (result.error) return result.error;
+    if (result.error) {
+        return result.error;
+    }
 
     const count = (status: string) => result.checks.filter((c) => c.status === status).length;
     const ok = count("enrolled");
@@ -28,14 +33,15 @@ function summarize(result: CartResult) {
     return `${enroll ? "Enrollment" : "Verification"} finished: ${parts.join(", ") || "nothing to check"}.`;
 }
 
-export default function Cart({ cartCourses }: { cartCourses: CourseWithSections[] }) {
+// The schedule page's cart: Verify / Enroll, the result, and each carted course with its status icons.
+export default function CartPanel({ cartCourses }: { cartCourses: CourseWithSections[] }) {
     const [result, action, pending] = useActionState(submitCart, null);
 
     if (cartCourses.length === 0) {
         return (
-            <div className={styles.emptyCart}>
-                <p>Your cart is empty.</p>
-                <Link href="/courses" className={styles.button}>
+            <div className={ui.emptyBox}>
+                <p className={ui.muted}>Your cart is empty.</p>
+                <Link href="/courses" className={buttonClass("primary")}>
                     Browse courses
                 </Link>
             </div>
@@ -48,22 +54,22 @@ export default function Cart({ cartCourses }: { cartCourses: CourseWithSections[
     return (
         <>
             <form action={action} className={styles.toolbar}>
-                <p className={styles.note}>These sections are in your cart but you have not enrolled in them yet.</p>
+                <p className={ui.muted}>These sections are in your cart but you have not enrolled in them yet.</p>
 
                 <div className={styles.buttons}>
-                    <button type="submit" name="intent" value="verify" disabled={pending} className={styles.secondary}>
+                    <Button type="submit" name="intent" value="verify" variant="secondary" disabled={pending}>
                         Verify
-                    </button>
-                    <button type="submit" name="intent" value="enroll" disabled={pending} className={styles.button}>
+                    </Button>
+                    <Button type="submit" name="intent" value="enroll" variant="primary" disabled={pending}>
                         {pending ? "Working..." : "Enroll"}
-                    </button>
+                    </Button>
                 </div>
             </form>
 
             {result && (
-                <p className={styles.result} data-failed={failed} role="status">
+                <Alert tone={failed ? "error" : "success"} className={styles.result}>
                     {summarize(result)}
-                </p>
+                </Alert>
             )}
 
             {cartCourses.map((c) => (

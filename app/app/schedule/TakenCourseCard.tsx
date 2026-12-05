@@ -1,29 +1,26 @@
 import type { EnrolledCourseWithSections } from "@/lib/queries";
-import { cmp, fmt } from "@/utils";
+import CourseTitle from "@/components/course/CourseTitle";
+import SectionBrief from "@/components/section/SectionBrief";
+import ui from "@/components/ui/ui.module.css";
+import { cmp, cx } from "@/utils";
 import styles from "./TakenCourseCard.module.css";
-import { CourseTitle } from "@/components/shared/CourseCard";
 
 export default function TakenCourseCard({ course: c }: { course: EnrolledCourseWithSections }) {
     const grade = c.sections[0].enrollment.grade;
 
     return (
-        <li className={styles.course}>
+        <li className={cx(ui.card, styles.card)}>
             <header className={styles.header}>
                 <CourseTitle course={c} />
-                <span className={grade ? styles.grade : styles.noGrade}>{grade || "No grade"}</span>
+                <span className={grade ? styles.grade : ui.muted}>{grade || "No grade"}</span>
             </header>
 
-            <ul className={styles.sections}>
-                {c.sections.toSorted(cmp.section).map((s) => {
-                    const name = `${fmt.sectionComponent(s)} ${s.sectionCode}`;
-                    const instructors = fmt.instructors(s);
-
-                    return (
-                        <li key={s.sectionId} className={styles.section} title={`${name} - ${instructors}`}>
-                            <span className={styles.sectionName}>{name}</span> - {instructors}
-                        </li>
-                    );
-                })}
+            <ul className={ui.plainList}>
+                {c.sections.toSorted(cmp.section).map((s) => (
+                    <li key={s.sectionId} className={ui.row}>
+                        <SectionBrief section={s} fields={["title", "instructors"]} truncate />
+                    </li>
+                ))}
             </ul>
         </li>
     );

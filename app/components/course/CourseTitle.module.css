@@ -1,0 +1,39 @@
+/* Line 1: course code and credits. Line 2: course name. Same everywhere. */
+.title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.code {
+    font-size: var(--text-lg);
+    font-weight: 600;
+}
+
+.credits {
+    margin-left: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.name {
+    font-size: var(--text-md);
+    font-weight: 500;
+}
+
+/* The catalog's course header. */
+.large .code {
+    font-size: var(--text-xl);
+}
+
+.large .credits {
+    font-size: var(--text-md);
+}
+
+.large .name {
+    font-weight: 600;
+}

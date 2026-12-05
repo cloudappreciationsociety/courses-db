@@ -106,7 +106,7 @@ export function waitlistPosition(position: number) {
     return `Waitlist position ${position}.`;
 }
 
-// "Lecture A · M,W 11:00 - 12:20 · Campbell, Sam"
-export function sectionBrief(s: SectionWithDetails) {
-    return `${sectionTitle(s)} · ${timeSlot(s)} · ${instructors(s)}`;
+// "12 of 40 seats left"
+export function seatsLeft(s: Pick<Section, "capacity" | "enrolledCount">) {
+    return `${Math.max(s.capacity - s.enrolledCount, 0)} of ${s.capacity} seats left`;
 }

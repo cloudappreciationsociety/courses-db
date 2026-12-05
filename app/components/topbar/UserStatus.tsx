@@ -1,29 +1,26 @@
 import { verifySession } from "@/lib/dal";
 import { logout } from "@/app/login/actions";
-import styles from "./UserStatus.module.css";
 import * as queries from "@/lib/queries";
+import Button from "@/components/ui/Button";
 import { fmt } from "@/utils";
+import styles from "./UserStatus.module.css";
 
-function SignOut() {
-    return (
-        <form action={logout}>
-            <button className={styles.signOut}>
-                Sign out
-            </button>
-        </form>
-    );
-}
-
+// Who is signed in, and the sign-out button
 export default async function UserStatus() {
     const auth = await verifySession();
     const [me] = await queries.userFromUniversityId(auth.universityId!);
+    const name = me ? `${me.firstName} ${me.lastName}` : auth.universityId;
 
     return (
-        <div className={styles.container}>
-            <h3>
-                {`${me ? `${me.firstName} ${me.lastName}` : auth.universityId} (${fmt.userRole(auth.role)})`}
-            </h3>
-            <SignOut />
+        <div className={styles.status}>
+            <span className={styles.name}>
+                {name} <span className={styles.role}>({fmt.userRole(auth.role)})</span>
+            </span>
+            <form action={logout}>
+                <Button type="submit" variant="secondary" size="small">
+                    Sign out
+                </Button>
+            </form>
         </div>
     );
 }

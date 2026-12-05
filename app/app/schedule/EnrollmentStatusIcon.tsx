@@ -3,9 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
+import type { StatusKind } from "./enrollmentStatus";
 import styles from "./EnrollmentStatusIcon.module.css";
-
-export type StatusKind = "enrolled" | "waitlisted" | "pending" | "blocked" | "unchecked";
 
 const ICONS: Record<StatusKind, { icon: string; label: string }> = {
     enrolled: { icon: "carbon:checkmark-filled", label: "Enrolled" },

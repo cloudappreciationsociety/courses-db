@@ -12,14 +12,11 @@ const LINKS: Record<string, NavLink[]> = {
     admin: [{ href: "/requests", label: "Requests" }],
 };
 
-// Reads the session (dynamic data), so it is rendered inside a Suspense boundary.
-// verifySession is cached per request, so UserStatus reading it too costs nothing extra.
 async function RoleNavbar() {
     const { role } = await verifySession();
 
     return <Navbar links={LINKS[role] ?? []} />;
 }
-
 
 export default function Topbar() {
     return (

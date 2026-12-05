@@ -1,0 +1,62 @@
+.card {
+    margin-bottom: 1.5rem;
+}
+
+/* ---------- Header: title on the left, round buttons on the right ---------- */
+
+.header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem 1rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    background: var(--course-accent);
+    color: var(--course-ink);
+}
+
+.actions {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 0.5rem;
+}
+
+/* Spans both columns, under the title and the buttons: description, then prerequisites. */
+.details {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.description {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+
+/* ---------- Sections (only while expanded) ---------- */
+
+.empty {
+    padding: 1rem 1.5rem;
+}
+
+.sections {
+    padding: 0.25rem 1rem 1rem;
+}
+
+.sectionList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+/* Under the sections: what to tick before the course can go in the cart. */
+.hint {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-sm);
+    opacity: 0.75;
+}
+
+.hintWarning {
+    color: var(--danger);
+    opacity: 1;
+}

@@ -1,0 +1,109 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+/* ---------- Variants ---------- */
+
+/* Filled: the main action. */
+.primary {
+    border-color: var(--action);
+    background: var(--action);
+    color: #ffffff;
+}
+
+/* Outlined in the action colour. */
+.secondary {
+    border-color: var(--action);
+    color: var(--action);
+}
+
+.secondary:hover:not(:disabled),
+.secondary[aria-expanded="true"] {
+    background: var(--action-soft);
+}
+
+/* Outlined in the course header's ink: for buttons sitting on a course header. */
+.onAccent {
+    border-color: var(--course-ink);
+    color: var(--course-ink);
+}
+
+.onAccent:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Neutral outline (icon buttons in tables). */
+.neutral {
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.neutral:hover:not(:disabled),
+.neutral[aria-expanded="true"] {
+    background: var(--surface-3);
+}
+
+/* Looks like a link. */
+.text {
+    padding: 0;
+    border: 0;
+    font-weight: 400;
+    text-decoration: underline;
+    opacity: 0.75;
+}
+
+.text:hover:not(:disabled) {
+    opacity: 1;
+}
+
+/* Red text, outline on hover (remove from cart). */
+.danger {
+    border-width: 1px;
+    color: var(--danger);
+    font-weight: 400;
+}
+
+.danger:hover:not(:disabled) {
+    border-color: currentColor;
+}
+
+/* ---------- Sizes ---------- */
+
+.small {
+    padding: 0.25rem 0.65rem;
+    font-size: var(--text-xs);
+}
+
+/* Square-ish round icon button; pass the icon as the only child. */
+.round {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.roundLarge {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}

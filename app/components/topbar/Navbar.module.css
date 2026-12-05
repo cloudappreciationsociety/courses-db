@@ -1,24 +1,21 @@
-.title {
-    margin: 0;
-    font-size: 1.5rem;
-    font-weight: 600;
-}
-
 .nav {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
 }
 
-.navLink {
-    border-radius: 0.5rem;
-    padding: 0.5rem;
-    color: inherit;
+.link {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
     text-decoration: underline;
 }
 
-.navLink[aria-current="page"] {
+.link:hover {
+    background: var(--surface-2);
+}
+
+.link[aria-current="page"] {
+    background: var(--surface-strong);
     text-decoration: none;
-    background-color: #474747;
 }

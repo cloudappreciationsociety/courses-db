@@ -3,22 +3,24 @@
 import Form from "next/form";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import styles from "./CourseSearch.module.css";
 import { useFormStatus } from "react-dom";
-import { fmt } from "@/utils";
+import Button from "@/components/ui/Button";
+import ui from "@/components/ui/ui.module.css";
+import { cx } from "@/utils";
+import styles from "./CourseSearch.module.css";
 
-function SearchButton({ className }: { className?: string }) {
+function SearchButton() {
     const { pending } = useFormStatus();
+
     return (
-        <button className={className} disabled={pending}>
+        <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Searching..." : "Search"}
-        </button>
+        </Button>
     );
 }
 
-export default function SearchForm() {
+export default function CourseSearch() {
     const params = useSearchParams();
-
     const [query, setQuery] = useState(() => params.get("keywordQuery") ?? "");
 
     return (
@@ -28,9 +30,10 @@ export default function SearchForm() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search title or course code"
-                className={styles.searchInput}
+                aria-label="Search courses"
+                className={cx(ui.input, styles.input)}
             />
-            <SearchButton className={styles.searchButton} />
+            <SearchButton />
         </Form>
     );
 }

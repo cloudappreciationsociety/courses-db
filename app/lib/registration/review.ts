@@ -1,14 +1,57 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { registrationRequest, section } from "@/db/schema";
-import { evaluateCourses } from "./evaluate";
-import { RegistrationError, type Tx } from "./types";
-import { loadContext, loadEnrollmentTargetsByIds } from "./load";
+import { fmt } from "@/utils";
+import { enrollingSession } from "./enrollingSession";
+import { overlaps } from "./evaluate";
+import { loadEnrollmentTargetsByIds, loadTakenSections, type HistoryRow, type Target } from "./load";
 import { updateSectionStatus, writeEnrolled, writeWaitlisted } from "./tx";
+import { RegistrationError, type Tx } from "./types";
 
 type Decision = "approve" | "deny";
 
-// For one course, requestIds contains requested section IDs for that course
+function checkApproval(targets: Target[], taken: HistoryRow[], enrollingSessionId: string | undefined) {
+    const problems: string[] = [];
+    const active = taken.filter((h) => h.status === "enrolled" || h.status === "waitlisted");
+
+    for (const [i, { section: s }] of targets.entries()) {
+        const label = fmt.sectionLabel(s);
+
+        if (s.sessionId !== enrollingSessionId) {
+            problems.push(`${label} is not in the current session.`);
+        }
+        if (s.status === "closed" || s.status === "canceled") {
+            problems.push(`${label} is ${s.status}.`);
+        }
+
+        for (const h of active) {
+            if (h.section.sectionId === s.sectionId) {
+                problems.push(`The student is already ${h.status} in ${label}.`);
+            } else if (
+                h.section.courseId === s.courseId &&
+                h.section.component === s.component &&
+                h.section.sessionId === s.sessionId
+            ) {
+                problems.push(`The student is already ${h.status} in ${fmt.sectionLabel(h.section)}.`);
+            }
+        }
+
+        // Time conflicts: the student's enrolled sections, and the requested sections before this one
+        const others = [
+            ...taken.filter((h) => h.status === "enrolled").map((h) => h.section),
+            ...targets.slice(0, i).map((t) => t.section),
+        ];
+        for (const o of others) {
+            if (o.sectionId !== s.sectionId && overlaps(o, s)) {
+                problems.push(`${label} has a time conflict with ${fmt.sectionLabel(o)} (${fmt.timeSlot(o)}).`);
+            }
+        }
+    }
+
+    return [...new Set(problems)];
+}
+
+
 export async function reviewRequests(
     adminId: string,
     requestIds: number[],
@@ -54,39 +97,36 @@ export async function reviewRequests(
             .orderBy(asc(section.sectionId))
             .for("update");
 
-        const targets = (await loadEnrollmentTargetsByIds(tx, sectionIds)).map((t) => ({
-            ...t,
-            course: { ...t.course, requiresDeptConsent: false },
-        }));
-
-        const ctx = await loadContext(tx, studentId, targets);
-        ctx.pendingSectionIds = new Set(); // these are the requests being decided
-
-        const evaluations = evaluateCourses(targets, ctx);
-
-        const problems = evaluations.flatMap((d) => (d.status === "blocked" ? d.messages : []));
-        if (problems.length > 0) {
-            throw new RegistrationError(`Cannot approve: ${[...new Set(problems)].join(" ")}`);
+        const targets = await loadEnrollmentTargetsByIds(tx, sectionIds);
+        if (targets.length !== sectionIds.length) {
+            throw new RegistrationError("Cannot approve: a requested section no longer exists.");
         }
 
-        for (const [i, { section: s }] of targets.entries()) {
-            const e = evaluations[i];
-            const requestId = requestFor(s.sectionId).requestId;
+        const [current] = await enrollingSession(tx);
+        const taken = await loadTakenSections(tx, studentId);
 
-            if (e.status === "enrolled") {
+        const problems = checkApproval(targets, taken, current?.sessionId);
+        if (problems.length > 0) {
+            throw new RegistrationError(`Cannot approve: ${problems.join(" ")}`);
+        }
+
+        for (const { section: s } of targets) {
+            const requestId = requestFor(s.sectionId).requestId;
+            const hasSeat = s.enrolledCount < s.capacity && s.waitlistCount === 0;
+
+            if (hasSeat) {
                 await writeEnrolled(tx, studentId, s.sectionId);
                 await updateSectionStatus(tx, s.sectionId);
                 await resolve(tx, [requestId], "approved", adminId, note);
-            } else if (e.status === "waitlisted") {
+            } else {
                 await writeWaitlisted(tx, studentId, s.sectionId);
                 await updateSectionStatus(tx, s.sectionId);
                 await resolve(tx, [requestId], "waitlisted", adminId, note);
-            } else {
-                throw new RegistrationError("Cannot approve this request.");
             }
         }
     });
 }
+
 
 async function resolve(
     tx: Tx,

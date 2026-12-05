@@ -1,0 +1,18 @@
+.alert {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    text-align: left;
+}
+
+.error {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.success {
+    border-color: var(--success);
+    background: var(--success-soft);
+}
