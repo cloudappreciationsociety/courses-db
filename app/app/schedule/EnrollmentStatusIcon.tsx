@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import type { StatusKind } from "./enrollmentStatus";
+import type { StatusKind } from "./EnrollingCourseCard";
 import styles from "./EnrollmentStatusIcon.module.css";
 
 const ICONS: Record<StatusKind, { icon: string; label: string }> = {

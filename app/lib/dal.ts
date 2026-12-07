@@ -17,7 +17,7 @@ export const verifySession = cache(async () => {
 export async function requireStudentId() {
     const session = await verifySession();
     if (session.role !== "student" || !session.universityId) {
-        redirect("/courses");
+        redirect("/requests");
     }
 
     return session.universityId;
@@ -26,7 +26,7 @@ export async function requireStudentId() {
 export async function requireAdminId() {
     const session = await verifySession();
     if (session.role !== "admin" || !session.universityId) {
-        redirect("/requests");
+        redirect("/courses");
     }
 
     return session.universityId;

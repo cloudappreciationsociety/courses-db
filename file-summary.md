@@ -16,10 +16,10 @@
     - `types.ts`: types used
     - `verify.ts`: evaluates without enrolling in sections (`enroll.ts` without enrollment transaction)
   - `dal.ts`: redirect guards for student and admin pages
-  - `prereq.ts`: functions for building prerequisite trees from prerequisite database nodes and evaluating trees given student attempts
+  - `prereqs.ts`: functions for building prerequisite trees from prerequisite database nodes and evaluating trees given student attempts
   - `queries.ts`: general queries used throughout frontend (e.g., getting courses with their sections)
   - `requests.ts`: queries for aggregating registration requests per course
-  - `session.ts`: create and delete session coookies
+  - `session.ts`: create and delete session cookies
   
 ## Frontend
 
@@ -50,7 +50,7 @@
     - `Topbar.tsx`: renders `Navbar` and `UserStatus`, poisitoned at top of each page
     - `UserStatus.tsx`: displays username, role and sign out button
   - `ui`
-    - `Alert.tsx`: boxed message for displaying errors
+    - `Alert.tsx`: boxed message (errors, success)
     - `Badge.tsx`: small rounded label for request statuses and enrolling tab
     - `Button.tsx`: generic button component
     - `Chevron.tsx`: animated chevron, used in `/courses` catalog course and section components
@@ -77,7 +77,7 @@
     - `EnrollmentStatusIcon.tsx`: icon representing enrollment status and description tooltip on hover
     - `RequestCard.tsx`: consent request with course, sections, outcome and admin note
     - `SessionTabs.tsx`: tabs for all sessions the student has enrolled or is enrolling in; the first is the enrolling session
-    - `SwapRow.tsx`: section row used in `EnrollingCourseCard`; can be configured to display swaps and drop button for enrolled courses
+    - `SwapRow.tsx`: section row used in `EnrollingCourseCard`; can be configured to display swaps for enrolled courses
     - `TakenCourseCard.tsx`: a course card from a past session
     - `page.tsx`: renders the schedule page
     - `actions.ts`: calls functions for submitting the cart (validating or enrolling), dropping and swapping

@@ -98,7 +98,7 @@ export async function promoteWaitlist(tx: Tx, sectionId: number) {
         const [next] = await tx
             .select({ studentId: takes.studentId })
             .from(takes)
-            .where(and(eq(takes.status, "waitlist"), eq(takes.sectionId, sectionId)))
+            .where(and(eq(takes.status, "waitlisted"), eq(takes.sectionId, sectionId)))
             .orderBy(asc(takes.waitlistPosition))
             .limit(1);
 
@@ -115,7 +115,7 @@ export async function promoteWaitlist(tx: Tx, sectionId: number) {
         await tx
             .update(takes)
             .set({ waitlistPosition: sql`${takes.waitlistPosition} - 1` })
-            .where(and(eq(takes.status, "waitlist"), eq(takes.sectionId, sectionId)));
+            .where(and(eq(takes.status, "waitlisted"), eq(takes.sectionId, sectionId)));
 
         await tx
             .update(section)

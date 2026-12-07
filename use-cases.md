@@ -36,7 +36,8 @@ Delete all from `in_cart` matching the `studentId`.
 Main function: `lib/registration/enroll.ts`
 
 To enroll in a section, the student must have selected some in their cart.
-No checking is done as the student adds sections; checking is done when they press the verify or enroll buttons in `/schedules`.
+No checking beyond ensuring the student has all necessary components of a course is done as the student adds sections to their cart.
+The comprehensive checking is done when they press the verify or enroll buttons in `/schedule`.
 
 Sections in cart are queried and stored as the enrollment targets for the registration attempt.
 
@@ -52,6 +53,7 @@ What we check (see `lib/registration/evaluate.ts`):
 - The section's time slot cannot overlap with that of any other enrolled or enrolling sections.
 - The student is already in another section of that course, with the same component
 - The prerequisites are met (see: `lib/prereqs.ts`)
+- All of these checks must pass for every section being requested; if any fail, none of the sections are enrolled.
 
 If the section requires department consent, the enrollment result becomes pending and a registration request that can be viewed by admins is created.
 If a section has a free seat, the enrollment is successful.
@@ -84,7 +86,7 @@ This includes checking if the section's status has changed, if the time slot wou
 We do not need to construct a registration context to check prerequisites as it's assumed that the student will be able to enroll in
 any other section of the course if they have already enrolled in one of them.
 
-If the swap was successful, we drop the student from the swap-from course and enroll them in the swap-to course.
+If the swap was successful, we drop the student from the swap-from section and enroll them in the swap-to section.
 
 ## Department Consent & Admin Review
 
@@ -93,5 +95,6 @@ Main function: `lib/registration/review.ts`
 Registration requests are grouped per course (done in `lib/requests.ts`). Admins decide whether students take all or none of the consent-requiring sections they have selected. They submit the response form with an approve or deny decision and an optional note (see `app/requests/actions.ts`).
 
 If the admin approves all relevant sections, we must further verify that the student is able to enroll in them (time conflicts).
+Prerequisites are ignored.
 
 Finally, we update the registration request entry in the table, setting the `reviewed_at` timestamp, decision and note.

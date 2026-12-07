@@ -5,6 +5,10 @@ import type { CheckStatus } from "./types";
 import type { Ctx, Target } from "./load";
 
 /* =====================================================================
+   A course is blocked unless it is complete: the student must end up with one section of
+   every component the course offers this session (a lecture AND its lab), counting the
+   carted sections plus any the student already has in that course.
+
    A section is blocked when:
      - it is not in the newest session, or is canceled / closed
      - the student is already in it, or in another section of the same course and
@@ -120,8 +124,37 @@ function evaluateSection({ section: s, course: c }: Target, ctx: Ctx): Evaluatio
     return { status: "waitlisted", waitlistPosition: s.waitlistCount + 1, messages: ["This section is full."] };
 }
 
+// The components of a course the student would still be missing after this run, e.g. ["laboratory"].
+function missingComponents(targets: Target[], ctx: Ctx): string[] {
+    const { courseId } = targets[0].course;
+    const sessionId = ctx.enrollingSessionId;
+
+    const covered = new Set([
+        ...targets.map((t) => t.section.component),
+        ...ctx.history
+            .filter((h) =>
+                h.section.courseId === courseId &&
+                h.section.sessionId === sessionId &&
+                (h.status === "enrolled" || h.status === "waitlisted"))
+            .map((h) => h.section.component),
+    ]);
+
+    return [...(ctx.componentsOffered.get(courseId) ?? [])].filter((c) => !covered.has(c));
+}
+
 // All sections of one course; if any fails, the whole course fails
 function evaluateCourse(targets: Target[], ctx: Ctx): Evaluation[] {
+    const missing = missingComponents(targets, ctx);
+    if (missing.length > 0) {
+        // Nothing is simulated, so this course cannot affect the ones after it.
+        const message = `Add a ${missing.join(" and a ")} section of ${targets[0].course.courseId} to your cart: ` +
+            "you need one section of each component.";
+        return targets.map((t) => {
+            const own = evaluateSection(t, ctx);
+            return { status: "blocked", messages: [message, ...(own.status === "blocked" ? own.messages : [])] };
+        });
+    }
+
     const oldLength = ctx.history.length;
 
     const evaluations = targets.map((t) => {

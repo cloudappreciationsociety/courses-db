@@ -1,4 +1,4 @@
-import { and, asc, eq, getTableColumns, inArray } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray, ne } from "drizzle-orm";
 import {
     course,
     gradeScale,
@@ -81,6 +81,7 @@ export type Ctx = {
     prereqTrees: Map<string, PrereqNode | null>; // Prereqs for all courses we're enrolling in
     history: HistoryRow[];
     pendingSectionIds: Set<number>; // Section IDs we've requested department consent
+    componentsOffered: Map<string, Set<string>>; // courseId -> components it offers this session (lecture, laboratory, ...)
 };
 
 export async function loadContext(tx: Tx, studentId: string, targets: Target[]): Promise<Ctx> {
@@ -136,6 +137,25 @@ export async function loadContext(tx: Tx, studentId: string, targets: Target[]):
         courseIds.map((id) => [id, buildTree(rows.filter((r) => r.courseId === id))]),
     );
 
+    // The components each carted course offers this session (canceled sections do not count)
+    const offered =
+        courseIds.length > 0 && newest
+            ? await tx
+                .selectDistinct({ courseId: section.courseId, component: section.component })
+                .from(section)
+                .where(
+                    and(
+                        inArray(section.courseId, courseIds),
+                        eq(section.sessionId, newest.sessionId),
+                        ne(section.status, "canceled"),
+                    ),
+                )
+            : [];
+    const componentsOffered = new Map<string, Set<string>>();
+    for (const { courseId, component } of offered) {
+        componentsOffered.set(courseId, (componentsOffered.get(courseId) ?? new Set()).add(component));
+    }
+
     return {
         careerLevel: me.careerLevel,
         enrollingSessionId: newest?.sessionId ?? "",
@@ -144,5 +164,6 @@ export async function loadContext(tx: Tx, studentId: string, targets: Target[]):
         prereqTrees,
         history,
         pendingSectionIds: new Set(pending.flatMap((p) => (p.sectionId === null ? [] : [p.sectionId]))),
+        componentsOffered,
     };
 }

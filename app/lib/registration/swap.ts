@@ -76,6 +76,8 @@ export async function swapSections(studentId: string, fromSectionId: number, toS
         await updateSectionStatus(tx, fromSectionId);
 
         await writeEnrolled(tx, studentId, toSectionId);
+        await updateSectionStatus(tx, toSectionId);
+
         await writeSwapRequest(tx, studentId, fromSectionId, toSectionId);
 
         return { ok: true };
